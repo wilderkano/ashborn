@@ -394,6 +394,29 @@ section { padding: 120px 48px; position: relative; z-index: 1; }
   .works-header { flex-direction: column; align-items: flex-start; }
 }
 
+
+/* Selected Works slider */
+.works-slider-wrap { position: relative; }
+.works-grid.works-slider { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 4px 0; }
+.works-grid.works-slider::-webkit-scrollbar { display: none; }
+.works-slider .work-card { flex: 0 0 calc((100% - 48px) / 4); scroll-snap-align: start; }
+.slider-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 44px; height: 44px;
+  border: 1px solid var(--ash-mid); background: rgba(10,10,10,0.75); color: var(--silver);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+}
+.slider-arrow:hover { border-color: var(--white); color: var(--white); }
+.slider-arrow svg { width: 16px; height: 16px; }
+.slider-arrow.prev { left: -22px; }
+.slider-arrow.next { right: -22px; }
+.slider-arrow.hidden { opacity: 0; pointer-events: none; }
+@media (max-width: 1100px) { .works-slider .work-card { flex-basis: calc((100% - 32px) / 3); } }
+@media (max-width: 768px) {
+  .works-slider .work-card { flex-basis: 82%; }
+  .slider-arrow { display: none; }
+}
+
 /* ═══════════════════════════════════════════
    ABOUT
    ═══════════════════════════════════════════ */
@@ -581,7 +604,7 @@ section { padding: 120px 48px; position: relative; z-index: 1; }
       <div class="section-label">SELECTED WORKS</div>
       <h2 class="section-title" style="margin-bottom:0;">WORKS</h2>
     </div>
-    <div class="works-count">04 PROJECTS</div>
+    <div class="works-count">05 PROJECTS</div>
   </div>
 
   <!-- Featured viewer -->
@@ -603,7 +626,9 @@ section { padding: 120px 48px; position: relative; z-index: 1; }
   </div>
 
   <!-- Project grid -->
-  <div class="works-grid">
+  <div class="works-slider-wrap">
+    <button class="slider-arrow prev hidden" id="worksPrev" aria-label="Previous projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="works-grid works-slider" id="worksSlider">
     <div class="work-card active reveal" data-name="COLLAB — OFFICIAL TRAILER" data-type="CONTEST TRAILER &bull; VISUAL PRODUCTION &bull; SOUND DESIGN" data-video="COLLAB TRAILER OFFICIAL HORIZONTAL.mp4" data-poster="posters/trailer.jpg" data-accent="180,180,180" onclick="selectProject(this)">
       <video autoplay muted loop playsinline poster="posters/trailer.jpg"><source src="COLLAB TRAILER OFFICIAL HORIZONTAL.mp4" type="video/mp4"></video>
       <div class="card-overlay"><span class="card-number">01</span><div class="card-info"><span class="card-title">COLLAB</span><span class="card-category">OFFICIAL TRAILER</span></div></div>
@@ -620,6 +645,12 @@ section { padding: 120px 48px; position: relative; z-index: 1; }
       <video autoplay muted loop playsinline poster="posters/airbnb.jpg"><source src="AIRBNB.mp4" type="video/mp4"></video>
       <div class="card-overlay"><span class="card-number">04</span><div class="card-info"><span class="card-title">AIRBNB</span><span class="card-category">VISUAL CAMPAIGN</span></div></div>
     </div>
+    <div class="work-card reveal" data-name="NIKE — SPEC COMMERCIAL" data-type="SPEC COMMERCIAL &bull; CREATIVE DIRECTION &bull; NOT AFFILIATED WITH OR ENDORSED BY NIKE, INC." data-video="NIKE-SPEC.mp4" data-poster="posters/nike.jpg" data-accent="206,255,0" onclick="selectProject(this)">
+      <video autoplay muted loop playsinline poster="posters/nike.jpg"><source src="NIKE-SPEC.mp4" type="video/mp4"></video>
+      <div class="card-overlay"><span class="card-number">05</span><div class="card-info"><span class="card-title">NIKE</span><span class="card-category">SPEC COMMERCIAL</span></div></div>
+    </div>
+  </div>
+    <button class="slider-arrow next" id="worksNext" aria-label="More projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
 </section>
 
@@ -1059,6 +1090,17 @@ function drawProcessLine() {
 // Line drawing disabled for now — will refine later
 // window.addEventListener('load', () => setTimeout(drawProcessLine, 600));
 // window.addEventListener('resize', drawProcessLine);
+
+// Selected Works slider
+(function(){
+  const sl=document.getElementById('worksSlider'), prev=document.getElementById('worksPrev'), next=document.getElementById('worksNext');
+  if(!sl) return;
+  const step=()=>{ const c=sl.querySelector('.work-card'); return c ? c.getBoundingClientRect().width + 16 : sl.clientWidth; };
+  const update=()=>{ prev.classList.toggle('hidden', sl.scrollLeft < 8); next.classList.toggle('hidden', sl.scrollLeft + sl.clientWidth >= sl.scrollWidth - 8); };
+  prev.addEventListener('click',()=>sl.scrollBy({left:-step()}));
+  next.addEventListener('click',()=>sl.scrollBy({left:step()}));
+  sl.addEventListener('scroll',update,{passive:true}); window.addEventListener('resize',update); update();
+})();
 </script>
 </body>
 </html>
